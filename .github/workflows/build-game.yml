@@ -4,10 +4,10 @@ name: Build HMT ROB
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "master" ]
+    branches: ["main", "master"]
 
 jobs:
-  export-linux:
+  export:
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.3
@@ -29,10 +29,20 @@ jobs:
       - name: Import project assets
         run: godot --headless --editor --path . --quit
 
-      - name: Export Linux build
+      - name: Export Linux
         run: godot --headless --path . --export-release "Linux" build/HMT-ROB.x86_64
 
-      - name: Upload game build
+      - name: Export Windows
+        run: godot --headless --path . --export-release "Windows Desktop" build/HMT-ROB.exe
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: HMT-ROB-Windows
+          path: build/HMT-ROB.exe
+          if-no-files-found: error
+
+      - name: Upload Linux build
         uses: actions/upload-artifact@v4
         with:
           name: HMT-ROB-Linux
